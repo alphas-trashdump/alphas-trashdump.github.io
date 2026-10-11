@@ -1,8 +1,8 @@
 {
- "generated": "2026-10-04T06:26:49+00:00",
+ "generated": "2026-10-11T11:04:25+00:00",
  "counts": {
   "devices": 2,
-  "releases": 10
+  "releases": 11
  },
  "devices": [
   {
@@ -12,8 +12,8 @@
    "soc": "Snapdragon 425/430/435",
    "family": true,
    "order": 1,
-   "releaseCount": 4,
-   "latest": "hyperos-4.0.0.16-beta"
+   "releaseCount": 5,
+   "latest": "oxygen-15-0-1910"
   },
   {
    "codename": "santoni",
@@ -91,6 +91,73 @@
   }
  },
  "releases": [
+  {
+   "id": "oxygen-15-0-1910",
+   "device": "Mi8937",
+   "name": "OxygenOS 15.0.0.1910 (EX01)",
+   "shortName": null,
+   "android": "15",
+   "channel": "stable",
+   "date": "2026-10-11",
+   "size": "2.50 GB",
+   "maintainer": "alpha",
+   "supports": [],
+   "mirrors": [
+    {
+     "label": "Google Drive",
+     "url": "https://drive.usercontent.google.com/download?id=1SWkWJbtdAf32qJo69Lz9sRAJ-GvREKg3&export=download",
+     "primary": true
+    },
+    {
+     "label": "Telegram",
+     "url": "https://t.me/alphastrashdump/105",
+     "primary": false
+    }
+   ],
+   "extras": [
+    {
+     "label": "ReSukiSU/BakaSU Manager",
+     "url": "https://github.com/Baka-SU/BakaSU/releases/download/v4.2.0-rc3/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk"
+    }
+   ],
+   "recovery": null,
+   "screenshots": [
+    "res/shots/Mi8937/oxygen-15-0-1910/01.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/02.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/03.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/04.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/05.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/06.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/07.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/08.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/09.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/10.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/11.webp",
+    "res/shots/Mi8937/oxygen-15-0-1910/12.webp"
+   ],
+   "screenshotsAlbum": null,
+   "install": [
+    "Wipe System, Vendor, Data, Dalvik/ART Cache, Cache, Metadata, Internal storage",
+    "Format data > yes",
+    "Flash the ROM zip",
+    "Reboot to system and wait 10 minutes to boot",
+    "Done"
+   ],
+   "bugs": [
+    "Face Unlock",
+    "Play Integrity (use module)"
+   ],
+   "changelog": [
+    "Based on Latest update for OnePlus Nord CE 3 Lite",
+    "Optimize for daily use",
+    "Fix major bugs (although minor bugs 'may' exist)",
+    "Selinux enforcing",
+    "Repair Oplus Privacy (app lock, app hide)"
+   ],
+   "notes": "Needs 5 hour to settle down\nSet DPI (smallest width) to 384 if you feel the QS Panel is small\nDo not connect to internet on setup or else it will install bloatware\nSet icon pack after setup\nPlay Store can install bloatware if you finish android setup, cancel their installation in play store",
+   "noteStyle": "quiet",
+   "_source": "data/releases/Mi8937/oxygen-15-0-1910.json"
+  },
   {
    "id": "hyperos-4.0.0.16-beta",
    "device": "Mi8937",
