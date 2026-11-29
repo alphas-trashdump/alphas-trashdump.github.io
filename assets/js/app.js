@@ -1,9 +1,20 @@
 /* router + wiring ---------------------------------------------------- */
-import "./lib/material.js";
 import { state, loadIndex, getRelease, hostOf, mirrorHint } from "./lib/store.js";
 import { renderHome, renderList, renderRelease, renderPeople, renderSettings, renderError, renderLoading, esc } from "./views/index.js";
 import { settings, saveSettings, applySettings } from "./lib/settings.js";
 import { icon } from "./lib/icons.js";
+
+/* Load Material Web in parallel with data so a slow or blocked CDN never
+   prevents app.js from booting or traps visitors on the splash screen. */
+const MATERIAL_WAIT_MS = 4000;
+const materialReady = import("./lib/material.js").catch((err) => {
+  console.warn("Material Web failed to load; using fallback styles:", err);
+  return null;
+});
+const waitForMaterial = () => Promise.race([
+  materialReady,
+  new Promise((resolve) => setTimeout(resolve, MATERIAL_WAIT_MS)),
+]);
 
 const BRAND = "alpha's trashdump";
 const APP_HOSTS = new Set(["t.me", "telegram.me", "telegram.dog"]);
@@ -122,27 +133,62 @@ function watchTitle() {
    arrives twice (original + re-dispatch), so `active` makes the second a no-op. */
 function singleSelect(set, onPick) {
   const chips = () => set.chips ?? [...set.querySelectorAll("md-filter-chip")];
-  let active = chips().find((c) => c.selected) ?? chips()[0];
+  let active = chips().find((c) => c.selected || c.hasAttribute("selected")) ?? chips()[0];
+
+  const sync = (chip) => {
+    active = chip ?? chips().find((c) => c.selected || c.hasAttribute("selected")) ?? chips()[0];
+  };
 
   set.addEventListener("click", (e) => {
     const chip = e.composedPath().find((n) => n?.tagName === "MD-FILTER-CHIP");
     if (!chip || chip.disabled || chip.softDisabled) return;
     chip.selected = true;
+    chip.toggleAttribute("selected", true);
+    chips().forEach((c) => {
+      if (c !== chip) {
+        c.selected = false;
+        c.toggleAttribute("selected", false);
+      }
+    });
     if (chip === active) return;
     active = chip;
-    chips().forEach((c) => { if (c !== chip) c.selected = false; });
     onPick(chip);
   });
+
+  return { sync };
 }
 
 function wireFilters(set, onChange) {
-  singleSelect(set, (chip) => {
+  return singleSelect(set, (chip) => {
     navigator.vibrate?.(5);
     onChange(chip.dataset.key, chip.dataset.href);
   });
 }
 
 /* ---- settings -------------------------------------------------------- */
+
+let pageAccentsSelect = null;
+
+function syncSettingsPage() {
+  const sw = root.querySelector("#theme-switch");
+  if (sw) {
+    sw.selected = settings.theme === "dark";
+    sw.toggleAttribute("selected", settings.theme === "dark");
+    const ico = sw.closest("md-list-item")?.querySelector("md-icon[slot='start']");
+    if (ico) ico.innerHTML = icon(settings.theme === "dark" ? "moon" : "sun", "ico ico--md");
+  }
+  const set = root.querySelector("#accents");
+  if (set) {
+    let activeChip = null;
+    set.querySelectorAll("md-filter-chip").forEach((c) => {
+      const on = c.dataset.accent === settings.accent;
+      c.selected = on;
+      c.toggleAttribute("selected", on);
+      if (on) activeChip = c;
+    });
+    pageAccentsSelect?.sync(activeChip);
+  }
+}
 
 function wireSettings() {
   const sw = root.querySelector("#theme-switch");
@@ -151,14 +197,17 @@ function wireSettings() {
     saveSettings();
     const ico = sw.closest("md-list-item")?.querySelector("md-icon[slot='start']");
     if (ico) ico.innerHTML = icon(settings.theme === "dark" ? "moon" : "sun", "ico ico--md");
+    syncSettingsPopup();
   });
 
   const set = root.querySelector("#accents");
-  if (!set) return;
-  singleSelect(set, (chip) => {
+  if (!set) { pageAccentsSelect = null; return; }
+  pageAccentsSelect = singleSelect(set, (chip) => {
     settings.accent = chip.dataset.accent;
     saveSettings();
+    syncSettingsPopup();
   });
+  syncSettingsPage();
 }
 
 /* ---- views --------------------------------------------------------- */
@@ -205,6 +254,7 @@ function wireHome() {
     if (state.device === key) return;
     state.device = key;
     history.replaceState(null, "", href);
+    trail[trail.length - 1] = href;
     relist();
   });
 
@@ -255,35 +305,39 @@ function watchShots() {
 }
 
 async function route() {
+  const finishBoot = async () => {
+    if (!booted) await waitForMaterial();
+    dismissBoot();
+  };
   try {
     const r = parseHash();
     let idx = state.index;
     if (!idx) {
       paint(renderLoading(), "home");
       try { idx = await loadIndex(); }
-      catch (err) { paint(renderError(err.message || String(err)), "home"); dismissBoot(); return; }
+      catch (err) { paint(renderError(err.message || String(err)), "home"); await finishBoot(); return; }
     }
     if (r.view === "people") {
-      setTitle(["Maintainers"]); paint(renderPeople(), "people", "Maintainers"); window.scrollTo(0, 0); dismissBoot(); return;
+      setTitle(["Maintainers"]); paint(renderPeople(), "people", "Maintainers"); window.scrollTo(0, 0); await finishBoot(); return;
     }
     if (r.view === "settings") {
       applySettings();
-      setTitle(["Settings"]); paint(renderSettings(), "settings", "Settings"); window.scrollTo(0, 0); dismissBoot(); return;
+      setTitle(["Settings"]); paint(renderSettings(), "settings", "Settings"); window.scrollTo(0, 0); await finishBoot(); return;
     }
     if (r.view === "release") {
       const rel = getRelease(r.device, r.id);
-      if (!rel) { location.replace("#/"); dismissBoot(); return; }
+      if (!rel) { location.replace("#/"); await finishBoot(); return; }
       shots = rel.screenshots;
-      setTitle([rel.name]); paint(renderRelease(rel), "release", rel.name); window.scrollTo(0, 0); dismissBoot(); return;
+      setTitle([rel.name]); paint(renderRelease(rel), "release", rel.name); window.scrollTo(0, 0); await finishBoot(); return;
     }
     state.device = r.device && idx.byCodename.has(r.device) ? r.device : "all";
     setTitle([]);
     paint(renderHome(), "home");
-    dismissBoot();
+    await finishBoot();
   } catch (err) {
     console.error(err);
     paint(renderError(err.message || String(err)), "home");
-    dismissBoot();
+    await finishBoot();
   }
 }
 
@@ -371,6 +425,10 @@ function describe(url, label) {
 }
 
 function openAlert(url, label) {
+  if (typeof alertEl.show !== "function") {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
+  }
   const d = describe(url, label);
   pendingUrl = url;
   alertTitle.textContent = d.title;
@@ -405,11 +463,21 @@ alertGo.addEventListener("click", () => {
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 });
 
-/* every link that leaves the site goes through the alert */
+/* every link that leaves the site goes through the alert; un-upgraded internal
+   Material buttons still navigate if the CDN failed to load. */
 document.addEventListener("click", (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const link = linkFrom(e);
-  if (!link || !/^https?:$/.test(link.url.protocol)) return;
+  if (!link) return;
+  if (link.raw.startsWith("#")) {
+    const host = e.composedPath().find((n) => n?.tagName?.startsWith("MD-") && n.getAttribute?.("href") === link.raw);
+    if (host && !customElements.get(host.localName)) {
+      e.preventDefault();
+      location.hash = link.raw;
+    }
+    return;
+  }
+  if (!/^https?:$/.test(link.url.protocol)) return;
   if (link.url.hostname.replace(/^www\./, "") === SITE_HOST) return;
   e.preventDefault();
   openAlert(link.url.href, link.label);
@@ -427,7 +495,6 @@ backBtn.addEventListener("click", (e) => {
   else { popping = true; location.hash = "#/"; }
 });
 $("people-link")?.addEventListener("click", () => { navDir = "push"; });
-$("settings-link")?.addEventListener("click", () => { navDir = "push"; });
 applySettings();
 
 /* ---- help & settings popups --------------------------------------- */
@@ -438,6 +505,8 @@ const settingsBtn = $("settings-btn"), settingsPopup = $("settings-popup"),
       settingsClose = $("settings-popup-close"),
       popupThemeSwitch = $("popup-theme-switch"),
       popupAccents = $("popup-accents");
+
+let popupAccentsSelect = null;
 
 function toggleHelp(open) {
   if (!helpPopup) return;
@@ -450,12 +519,19 @@ function toggleHelp(open) {
 }
 
 function syncSettingsPopup() {
-  if (popupThemeSwitch) popupThemeSwitch.selected = settings.theme === "dark";
+  if (popupThemeSwitch) {
+    popupThemeSwitch.selected = settings.theme === "dark";
+    popupThemeSwitch.toggleAttribute("selected", settings.theme === "dark");
+  }
   if (popupAccents) {
-    const chips = popupAccents.querySelectorAll("md-filter-chip");
-    chips.forEach((c) => {
-      c.selected = c.dataset.accent === settings.accent;
+    let activeChip = null;
+    popupAccents.querySelectorAll("md-filter-chip").forEach((c) => {
+      const on = c.dataset.accent === settings.accent;
+      c.selected = on;
+      c.toggleAttribute("selected", on);
+      if (on) activeChip = c;
     });
+    popupAccentsSelect?.sync(activeChip);
   }
 }
 
@@ -498,14 +574,18 @@ settingsClose?.addEventListener("click", (e) => {
 popupThemeSwitch?.addEventListener("change", () => {
   settings.theme = popupThemeSwitch.selected ? "dark" : "light";
   saveSettings();
+  syncSettingsPage();
 });
 
 if (popupAccents) {
-  singleSelect(popupAccents, (chip) => {
+  popupAccentsSelect = singleSelect(popupAccents, (chip) => {
     settings.accent = chip.dataset.accent;
     saveSettings();
+    syncSettingsPage();
   });
 }
+syncSettingsPopup();
+materialReady.then(() => { syncSettingsPopup(); syncSettingsPage(); });
 
 document.addEventListener("click", (e) => {
   if (helpPopup && helpPopup.dataset.open === "1" && !helpPopup.contains(e.target) && !helpBtn?.contains(e.target)) {
@@ -541,9 +621,17 @@ window.addEventListener("resize", () => {
 });
 
 window.addEventListener("hashchange", () => {
-  /* a Back we triggered has already popped the trail */
+  /* a Back we triggered has already popped the trail; if the visitor used the
+     browser/hardware Back button to reach the previous entry, pop instead of pushing */
+  const next = location.hash || "#/";
   if (popping) popping = false;
-  else { trail.push(location.hash || "#/"); if (trail.length > 40) trail.shift(); }
+  else if (trail.length > 1 && trail[trail.length - 2] === next) {
+    trail.pop();
+    if (navDir === "none") navDir = "pop";
+  } else if (trail[trail.length - 1] !== next) {
+    trail.push(next);
+    if (trail.length > 40) trail.shift();
+  }
   if (helpPopup && helpPopup.dataset.open === "1") toggleHelp(false);
   if (settingsPopup && settingsPopup.dataset.open === "1") toggleSettings(false);
   if (lb.dataset.open === "1") closeLightbox();

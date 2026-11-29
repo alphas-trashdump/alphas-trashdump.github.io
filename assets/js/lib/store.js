@@ -11,10 +11,12 @@ export const state = {
   device: "all",
 };
 
-export async function loadIndex() {
-  if (state.index) return state.index;
-  if (!pending) {
-    pending = fetch(`${INDEX_URL}?v=${Date.now()}`, { cache: "no-cache" })
+export async function loadIndex(bust = false) {
+  if (state.index && !bust) return state.index;
+  if (!pending || bust) {
+    const url = bust ? `${INDEX_URL}?v=${Date.now()}` : INDEX_URL;
+    const opts = bust ? { cache: "no-cache" } : { credentials: "same-origin" };
+    pending = fetch(url, opts)
       .then((res) => {
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
         return res.json();

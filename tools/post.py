@@ -95,14 +95,27 @@ def ask_multiline(prompt: str, hint: str = "one item per line, press Enter on em
     return items
 
 
-def select_device(devices: dict) -> str:
-    dev_keys = list(devices.keys())
-    opts = [f"{k} ({devices[k].get('name', k)})" for k in dev_keys] + ["[Add a new device]"]
+def select_device(devices: list[dict]) -> str:
+    dev_keys = [d["codename"] for d in devices]
+    opts = [f"{d['codename']} ({d.get('name', d['codename'])})" for d in devices] + ["[Add a new device]"]
     chosen = ask_choice("Select target device:", opts)
     if chosen == "[Add a new device]":
-        codename = ask("New device codename (lowercase, e.g. 'land')").strip().lower()
-        fullname = ask("Device display name (e.g. 'Redmi 3S')")
-        devices[codename] = {"name": fullname, "fullName": fullname}
+        codename = ask("New device codename (e.g. 'land')").strip()
+        while not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", codename):
+            print("Codename must be 1-32 letters, digits, '.', '_' or '-'.")
+            codename = ask("New device codename (e.g. 'land')").strip()
+        if codename in dev_keys:
+            print(f"Device '{codename}' already exists; selecting it.")
+            return codename
+        fullname = ask("Device display name (e.g. 'Redmi 3S')") or codename
+        devices.append({
+            "codename": codename,
+            "name": fullname,
+            "fullName": fullname,
+            "soc": None,
+            "family": False,
+            "order": max([d.get("order", 0) for d in devices] or [0]) + 1,
+        })
         save_json(DEVICES_FILE, devices)
         print(f"Added new device '{codename}'.")
         return codename
@@ -113,8 +126,8 @@ def add_release():
     devices = load_json(DEVICES_FILE)
     maintainers = load_json(MAINTAINERS_FILE)
 
-    if not devices:
-        print("Error: data/devices.json is missing or empty.")
+    if not isinstance(devices, list) or not devices:
+        print("Error: data/devices.json is missing, empty, or not a JSON list.")
         return
 
     device = select_device(devices)

@@ -63,6 +63,9 @@ jobs:
       - name: Commit and push
         id: push
         if: steps.apply.outputs.ok == 'true' && steps.build.outcome == 'success'
+        env:
+          COMMIT_TITLE: ${{ steps.apply.outputs.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           git config user.name  "trashdump-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,7 +75,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "${{ steps.apply.outputs.title }} (#${{ github.event.issue.number }})"
+          git commit -m "$COMMIT_TITLE (#$ISSUE_NUMBER)"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"

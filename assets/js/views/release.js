@@ -1,5 +1,6 @@
 /* release: one build ----------------------------------------------------- */
 import { fmtDate, relDays, mirrorHint } from "../lib/store.js";
+import { settings } from "../lib/settings.js";
 import { esc, enc, letters, icon, channel } from "./shared.js";
 import { personRow } from "./people.js";
 
@@ -162,11 +163,14 @@ function listBlock(title, items, kind, i, empty) {
 }
 
 function infoBlock(rel) {
-  /* hits.sh bakes the colours into the SVG, and the old pair was dark text on a
-     dark fill - unreadable in both schemes. Ship one badge per scheme instead. */
+  /* hits.sh bakes colours into the SVG. Ship a single badge for the active
+     theme so toggling dark/light mid-page never triggers a second hit; CSS
+     inverts it if the scheme changes before the next navigation. */
   const hits = `https://hits.sh/alphas-trashdump.github.io/r/${enc(rel.device)}/${enc(rel.id)}.svg?style=flat-square&label=views`;
-  const badgeDark = `${hits}&color=e2e0df&labelColor=2c2a29`;
-  const badgeLight = `${hits}&color=1d1b1a&labelColor=eeeceb`;
+  const theme = settings.theme === "light" ? "light" : "dark";
+  const badge = theme === "light"
+    ? `${hits}&color=1d1b1a&labelColor=eeeceb`
+    : `${hits}&color=e2e0df&labelColor=2c2a29`;
   const rows = [
     ["Device", `<span class="notranslate" translate="no">${esc(rel.device_.name)}</span>`],
     ["Codename", `<span class="notranslate" translate="no">${esc(rel.device)}</span>`],
@@ -174,8 +178,7 @@ function infoBlock(rel) {
     ["Android", esc(rel.android)],
     ["Build date", `${fmtDate(rel.date)} · ${relDays(rel.date)}`],
     ["Views", `<span class="kv__views">
-        <img class="kv__badge kv__badge--on-dark" src="${badgeDark}" alt="View count" height="18" loading="lazy">
-        <img class="kv__badge kv__badge--on-light" src="${badgeLight}" alt="View count" height="18" loading="lazy">
+        <img class="kv__badge" data-badge-theme="${theme}" src="${badge}" alt="View count" height="18" loading="lazy">
       </span>`],
   ].filter(Boolean);
   return `

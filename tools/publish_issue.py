@@ -227,6 +227,8 @@ def ensure_device(fields: dict[str, str]) -> str:
     codename = (fields.get("new_device_codename") or "").strip()
     if not codename:
         raise Bail('you picked "new device" but left the codename empty')
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", codename) or ".." in codename:
+        raise Bail(f"device codename `{codename}` is invalid - use letters, digits, '.', '_' or '-' only")
     if codename in known:
         return codename
 
@@ -322,6 +324,10 @@ def do_remove(fields: dict[str, str]) -> tuple[str, str]:
     rid = (fields.get("release_id") or "").strip()
     if not device or not rid:
         raise Bail("both the device codename and the release id are required")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", device) or ".." in device:
+        raise Bail(f"invalid device codename `{device}`")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", rid) or ".." in rid:
+        raise Bail(f"invalid release id `{rid}`")
     path = DATA / "releases" / device / f"{rid}.json"
     if not path.exists():
         raise Bail(f"`data/releases/{device}/{rid}.json` does not exist")

@@ -76,7 +76,6 @@ body[data-view="release"][data-scrolled="1"] .top-bar__title { text-align: left;
   background: var(--md-sys-color-surface-container-high);
   border: 1px solid var(--md-sys-color-outline-variant);
   box-shadow: var(--md-sys-elevation-shadow-3);
-  animation: pop-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 /* Visible when data-open="1"; always in DOM so Chrome translates it upfront */
 .help-popup[data-open="0"],
@@ -91,7 +90,11 @@ body[data-view="release"][data-scrolled="1"] .top-bar__title { text-align: left;
   opacity: 1;
   pointer-events: auto;
   transform: none;
-  animation: pop-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both;
+  animation: menu-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 .help-popup__head {
   display: flex;
@@ -130,7 +133,6 @@ body[data-view="release"][data-scrolled="1"] .top-bar__title { text-align: left;
   background: var(--md-sys-color-surface-container-high);
   border: 1px solid var(--md-sys-color-outline-variant);
   box-shadow: var(--md-sys-elevation-shadow-3);
-  animation: pop-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 .settings-popup__head {
   display: flex;
@@ -317,9 +319,8 @@ md-outlined-card.note { margin-top: var(--md-sys-space-300); }
 .kv__v { color: var(--md-sys-color-on-surface); }
 .kv__views { display: inline-flex; }
 .kv__badge { height: 18px; border-radius: var(--md-sys-shape-corner-extra-small); }
-.kv__badge--on-light { display: none; }
-:root[data-theme="light"] .kv__badge--on-dark { display: none; }
-:root[data-theme="light"] .kv__badge--on-light { display: block; }
+:root[data-theme="light"] .kv__badge[data-badge-theme="dark"],
+:root:not([data-theme="light"]) .kv__badge[data-badge-theme="light"] { filter: invert(1); }
 
 /* screenshots */
 .shots {
