@@ -527,7 +527,6 @@ applySettings();
 
 /* ---- UPI donate dialog --------------------------------------------- */
 const DONATE_UPI_B64 = "cHJhYWF0aWlpa0BwdHllcw==";
-const DONATE_BANNER_KEY = "trashdump:donate-banner-dismissed";
 const donateDialog = $("donate-dialog"),
       donateFloat = $("donate-float"),
       donateFloatClose = $("donate-float-close"),
@@ -544,14 +543,10 @@ function dismissDonateFloat(hide = true) {
   donateFloat.toggleAttribute("inert", hide);
   donateFloat.setAttribute("aria-hidden", String(hide));
 }
-try {
-  if (sessionStorage.getItem(DONATE_BANNER_KEY) === "1") dismissDonateFloat(true);
-} catch { /* ignore storage restrictions */ }
 
 donateFloatClose?.addEventListener("click", (e) => {
   e.stopPropagation();
   dismissDonateFloat(true);
-  try { sessionStorage.setItem(DONATE_BANNER_KEY, "1"); } catch { /* ignore */ }
 });
 
 function getDonateUpiId() {
