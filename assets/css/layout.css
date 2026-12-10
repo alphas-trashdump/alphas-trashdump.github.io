@@ -265,19 +265,33 @@ body[data-view="release"][data-scrolled="1"] .top-bar__title { text-align: left;
 }
 .donate-dialog__badge .upi-ico { width: 20px; height: 18px; }
 .donate-dialog__body { display: flex; flex-direction: column; gap: var(--md-sys-space-300); }
-.donate-upi { --md-outlined-card-container-color: var(--md-sys-color-surface-container); }
+.donate-upi {
+  --md-outlined-card-container-color: var(--md-sys-color-primary-container);
+  --md-outlined-card-outline-color: var(--md-sys-color-primary);
+  --md-outlined-card-outline-width: 1.5px;
+  --md-outlined-card-container-shape: var(--md-sys-shape-corner-large);
+  cursor: pointer;
+}
 .donate-upi__row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--md-sys-space-200);
-  padding: var(--md-sys-space-250) var(--md-sys-space-200) var(--md-sys-space-250) var(--md-sys-space-300);
+  padding: var(--md-sys-space-300) var(--md-sys-space-250) var(--md-sys-space-300) var(--md-sys-space-400);
 }
 .donate-upi__meta { display: flex; flex-direction: column; gap: var(--md-sys-space-50); min-width: 0; }
-.donate-upi__label { font-weight: var(--md-ref-typeface-weight-bold); letter-spacing: 0.8px; }
+.donate-upi__label {
+  font-weight: var(--md-ref-typeface-weight-bold);
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-primary-container);
+  opacity: 0.85;
+}
 .donate-upi__id {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 15px; line-height: 22px; font-weight: var(--md-ref-typeface-weight-semibold);
-  color: var(--md-sys-color-on-surface);
+  font-size: 18px; line-height: 26px; font-weight: var(--md-ref-typeface-weight-bold);
+  letter-spacing: 0.2px;
+  color: var(--md-sys-color-on-primary-container);
   overflow-wrap: anywhere; user-select: all; cursor: pointer;
 }
+.donate-upi md-icon-button { --md-icon-button-icon-color: var(--md-sys-color-on-primary-container); }
 .donate-dialog__hint { line-height: 18px; }
 
 .home__list { padding-top: var(--md-sys-space-600); }

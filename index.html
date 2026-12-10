@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/tokens.css?v=6">
 <link rel="stylesheet" href="assets/css/accents.css?v=6">
 <link rel="stylesheet" href="assets/css/base.css?v=9">
-<link rel="stylesheet" href="assets/css/layout.css?v=9">
+<link rel="stylesheet" href="assets/css/layout.css?v=10">
 
 <!-- theme + accent must be on <html> before the first paint, or the site
      flashes its defaults. Keep in sync with assets/js/lib/settings.js. -->
@@ -182,11 +182,11 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
     <span>Support this project</span>
   </h2>
   <div slot="content" class="donate-dialog__body">
-    <p id="donate-desc" class="t-body-medium muted">Porting ROMs for old phones takes way too many late nights and test flashes. If you're enjoying the builds, even a small tip means a lot :)</p>
-    <md-outlined-card class="donate-upi">
+    <p id="donate-desc" class="t-body-medium muted">Keeping older phones alive takes real time, care, and plenty of late nights. Only give if you comfortably can, zero pressure at all, and even the smallest tip really means a lot :)</p>
+    <md-outlined-card class="donate-upi" id="donate-upi-card">
       <div class="donate-upi__row">
         <div class="donate-upi__meta">
-          <span class="t-label-small muted donate-upi__label">UPI ID</span>
+          <span class="t-label-small donate-upi__label">UPI ID · Tap to copy</span>
           <code class="donate-upi__id notranslate" id="donate-upi-id" translate="no"></code>
         </div>
         <md-icon-button id="donate-copy-icon" aria-label="Copy UPI ID">
@@ -219,6 +219,6 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
   }, 8000);
 })();
 </script>
-<script type="module" src="assets/js/app.js?v=9"></script>
+<script type="module" src="assets/js/app.js?v=10"></script>
 </body>
 </html>

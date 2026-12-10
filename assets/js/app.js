@@ -530,9 +530,9 @@ const DONATE_UPI_B64 = "cHJhYWF0aWlpa0BwdHllcw==";
 const donateDialog = $("donate-dialog"),
       donateFloat = $("donate-float"),
       donateFloatClose = $("donate-float-close"),
+      donateUpiCard = $("donate-upi-card"),
       donateUpiEl = $("donate-upi-id"),
       donateCopyBtn = $("donate-copy"),
-      donateCopyIcon = $("donate-copy-icon"),
       donateCopyBtnIcon = $("donate-copy-btn-icon"),
       donateCopyLabel = $("donate-copy-label");
 let donateOpen = false, donateCopyTimer = 0;
@@ -563,7 +563,7 @@ async function copyDonateUpi() {
   const id = getDonateUpiId();
   if (!id) return;
   const ok = await copyText(id);
-  if (!ok) { toast("Couldn't copy — grab the UPI ID above"); return; }
+  if (!ok) { toast("Couldn't copy, select the UPI ID above"); return; }
   toast("UPI ID copied :)");
   if (donateCopyLabel) donateCopyLabel.textContent = "Copied!";
   if (donateCopyBtnIcon) donateCopyBtnIcon.innerHTML = icon("check", "ico ico--md");
@@ -593,8 +593,7 @@ donateDialog?.addEventListener("closed", () => {
 });
 $("donate-close")?.addEventListener("click", () => donateDialog?.close("close"));
 donateCopyBtn?.addEventListener("click", copyDonateUpi);
-donateCopyIcon?.addEventListener("click", copyDonateUpi);
-donateUpiEl?.addEventListener("click", copyDonateUpi);
+donateUpiCard?.addEventListener("click", copyDonateUpi);
 
 /* ---- help & settings popups --------------------------------------- */
 const helpBtn = $("help-btn"), helpPopup = $("help-popup"),
