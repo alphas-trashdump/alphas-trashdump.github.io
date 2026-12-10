@@ -74,6 +74,28 @@ function toast(msg) {
 function setTitle(parts) { document.title = [...parts, BRAND].filter(Boolean).join(" — "); }
 function lockScroll(on) { document.documentElement.style.overflow = on ? "hidden" : ""; }
 
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fall through to textarea copy */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 /* Material Web renders its own anchors inside a shadow root, so a
    composedPath() walk is the only way to see a link from here. */
 function linkFrom(e) {
@@ -467,6 +489,12 @@ alertGo.addEventListener("click", () => {
    Material buttons still navigate if the CDN failed to load. */
 document.addEventListener("click", (e) => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const donateTrigger = e.composedPath().find((n) => n?.dataset?.donateOpen !== undefined);
+  if (donateTrigger) {
+    e.preventDefault();
+    openDonate();
+    return;
+  }
   const link = linkFrom(e);
   if (!link) return;
   if (link.raw.startsWith("#")) {
@@ -496,6 +524,82 @@ backBtn.addEventListener("click", (e) => {
 });
 $("people-link")?.addEventListener("click", () => { navDir = "push"; });
 applySettings();
+
+/* ---- UPI donate dialog --------------------------------------------- */
+const DONATE_UPI_B64 = "cHJhYWF0aWlpa0BwdHllcw==";
+const DONATE_BANNER_KEY = "trashdump:donate-banner-dismissed";
+const donateDialog = $("donate-dialog"),
+      donateFloat = $("donate-float"),
+      donateFloatClose = $("donate-float-close"),
+      donateUpiEl = $("donate-upi-id"),
+      donateCopyBtn = $("donate-copy"),
+      donateCopyIcon = $("donate-copy-icon"),
+      donateCopyBtnIcon = $("donate-copy-btn-icon"),
+      donateCopyLabel = $("donate-copy-label");
+let donateOpen = false, donateCopyTimer = 0;
+
+function dismissDonateFloat(hide = true) {
+  if (!donateFloat) return;
+  donateFloat.dataset.dismissed = hide ? "1" : "0";
+  donateFloat.toggleAttribute("inert", hide);
+  donateFloat.setAttribute("aria-hidden", String(hide));
+}
+try {
+  if (sessionStorage.getItem(DONATE_BANNER_KEY) === "1") dismissDonateFloat(true);
+} catch { /* ignore storage restrictions */ }
+
+donateFloatClose?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  dismissDonateFloat(true);
+  try { sessionStorage.setItem(DONATE_BANNER_KEY, "1"); } catch { /* ignore */ }
+});
+
+function getDonateUpiId() {
+  try { return atob(DONATE_UPI_B64); } catch { return ""; }
+}
+
+function resetDonateCopy() {
+  clearTimeout(donateCopyTimer);
+  if (donateCopyLabel) donateCopyLabel.textContent = "Copy UPI ID";
+  if (donateCopyBtnIcon) donateCopyBtnIcon.innerHTML = icon("copy", "ico ico--md");
+}
+
+async function copyDonateUpi() {
+  const id = getDonateUpiId();
+  if (!id) return;
+  const ok = await copyText(id);
+  if (!ok) { toast("Couldn't copy — grab the UPI ID above"); return; }
+  toast("UPI ID copied :)");
+  if (donateCopyLabel) donateCopyLabel.textContent = "Copied!";
+  if (donateCopyBtnIcon) donateCopyBtnIcon.innerHTML = icon("check", "ico ico--md");
+  clearTimeout(donateCopyTimer);
+  donateCopyTimer = setTimeout(resetDonateCopy, 1800);
+}
+
+function openDonate() {
+  toggleHelp(false);
+  toggleSettings(false);
+  const id = getDonateUpiId();
+  if (donateUpiEl) donateUpiEl.textContent = id;
+  if (typeof donateDialog?.show !== "function") {
+    copyText(id).then((ok) => toast(ok ? `UPI ID copied: ${id}` : `UPI ID: ${id}`));
+    return;
+  }
+  resetDonateCopy();
+  donateOpen = true;
+  lockScroll(true);
+  donateDialog.show();
+}
+
+donateDialog?.addEventListener("closed", () => {
+  donateOpen = false;
+  resetDonateCopy();
+  lockScroll(false);
+});
+$("donate-close")?.addEventListener("click", () => donateDialog?.close("close"));
+donateCopyBtn?.addEventListener("click", copyDonateUpi);
+donateCopyIcon?.addEventListener("click", copyDonateUpi);
+donateUpiEl?.addEventListener("click", copyDonateUpi);
 
 /* ---- help & settings popups --------------------------------------- */
 const helpBtn = $("help-btn"), helpPopup = $("help-popup"),
@@ -636,6 +740,7 @@ window.addEventListener("hashchange", () => {
   if (settingsPopup && settingsPopup.dataset.open === "1") toggleSettings(false);
   if (lb.dataset.open === "1") closeLightbox();
   if (alertOpen) alertEl.close("nav");
+  if (donateOpen) donateDialog?.close("nav");
   route();
 });
 

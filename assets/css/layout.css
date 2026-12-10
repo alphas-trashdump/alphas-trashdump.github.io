@@ -183,6 +183,103 @@ body[data-view="release"][data-scrolled="1"] .top-bar__title { text-align: left;
 .filters::-webkit-scrollbar { display: none; }
 .filters md-filter-chip { flex: none; }
 
+/* global floating mini UPI donate banner */
+.donate-float {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sa-b) + 12px);
+  z-index: 1;
+  width: min(380px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: var(--md-sys-elevation-shadow-3);
+  transform: translateX(-50%);
+  transition: opacity var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+              transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+.donate-float[data-dismissed="1"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px);
+}
+.donate-float__trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border-radius: var(--md-sys-shape-corner-full);
+  padding: 3px 0;
+}
+.donate-float__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--md-sys-color-primary);
+}
+.donate-float__icon .ico { width: 18px; height: 18px; }
+.donate-float__title {
+  flex: 1;
+  min-width: 0;
+  color: var(--md-sys-color-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.donate-float__cta {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--md-ref-typeface-weight-semibold);
+}
+.donate-float__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+}
+.donate-float__close .ico { width: 15px; height: 15px; }
+.donate-float__close:hover { background: var(--md-sys-color-surface-container-highest); }
+
+/* donate dialog layout */
+.donate-dialog__head { display: flex; align-items: center; gap: var(--md-sys-space-250); }
+.donate-dialog__badge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 28px; height: 28px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+}
+.donate-dialog__badge .upi-ico { width: 20px; height: 18px; }
+.donate-dialog__body { display: flex; flex-direction: column; gap: var(--md-sys-space-300); }
+.donate-upi { --md-outlined-card-container-color: var(--md-sys-color-surface-container); }
+.donate-upi__row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--md-sys-space-200);
+  padding: var(--md-sys-space-250) var(--md-sys-space-200) var(--md-sys-space-250) var(--md-sys-space-300);
+}
+.donate-upi__meta { display: flex; flex-direction: column; gap: var(--md-sys-space-50); min-width: 0; }
+.donate-upi__label { font-weight: var(--md-ref-typeface-weight-bold); letter-spacing: 0.8px; }
+.donate-upi__id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px; line-height: 22px; font-weight: var(--md-ref-typeface-weight-semibold);
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere; user-select: all; cursor: pointer;
+}
+.donate-dialog__hint { line-height: 18px; }
+
 .home__list { padding-top: var(--md-sys-space-600); }
 .group + .group { margin-top: var(--md-sys-space-600); }
 .group, .block { content-visibility: auto; contain-intrinsic-size: auto 240px; }
@@ -432,7 +529,10 @@ md-assist-chip.role--owner {
               transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
 }
 .snackbar[data-show="1"] { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.foot { display: flex; gap: var(--md-sys-space-400); padding-top: var(--md-sys-space-800); padding-bottom: calc(var(--sa-b) + var(--md-sys-space-900)); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-sys-space-400); padding-top: var(--md-sys-space-800); padding-bottom: calc(var(--sa-b) + 76px); }
+#foot-donate md-icon { --md-icon-size: 18px; }
+body[data-view="people"] #app,
+body[data-view="settings"] #app { padding-bottom: calc(var(--sa-b) + 76px); }
 /* The maintainers link (footer text + header icon) belongs to the home and
    release pages. On the maintainers page it points at itself, and on settings
    it is one more thing to look at, so both drop it. body[data-view] is set by

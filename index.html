@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/tokens.css?v=6">
 <link rel="stylesheet" href="assets/css/accents.css?v=6">
-<link rel="stylesheet" href="assets/css/base.css?v=8">
-<link rel="stylesheet" href="assets/css/layout.css?v=8">
+<link rel="stylesheet" href="assets/css/base.css?v=9">
+<link rel="stylesheet" href="assets/css/layout.css?v=9">
 
 <!-- theme + accent must be on <html> before the first paint, or the site
      flashes its defaults. Keep in sync with assets/js/lib/settings.js. -->
@@ -134,7 +134,24 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
 <footer class="foot shell">
   <md-text-button id="people-link" href="#/people">Maintainers</md-text-button>
   <md-text-button href="https://t.me/trashdumpchat" target="_blank">Telegram Chat</md-text-button>
+  <md-text-button id="foot-donate" data-donate-open aria-haspopup="dialog" aria-controls="donate-dialog">
+    <md-icon slot="icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></md-icon>
+    Donate
+  </md-text-button>
 </footer>
+
+<aside class="donate-float" id="donate-float" data-dismissed="0" aria-label="Support this project">
+  <button type="button" class="donate-float__trigger" data-donate-open aria-haspopup="dialog" aria-controls="donate-dialog">
+    <span class="donate-float__icon" aria-hidden="true">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+    </span>
+    <span class="donate-float__title t-label-large">Like the ROMs?</span>
+    <span class="donate-float__cta">Donate</span>
+  </button>
+  <button type="button" class="donate-float__close" id="donate-float-close" aria-label="Hide donate banner">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+  </button>
+</aside>
 
 <div class="lightbox" id="lb" data-open="0" data-closing="0" role="dialog" aria-modal="true" aria-label="Screenshots">
   <div class="lightbox__track" id="lb-track"></div>
@@ -157,6 +174,37 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
   </div>
 </md-dialog>
 
+<md-dialog class="donate-dialog" id="donate-dialog" aria-labelledby="donate-title" aria-describedby="donate-desc">
+  <h2 slot="headline" id="donate-title" class="donate-dialog__head">
+    <span class="donate-dialog__badge" aria-hidden="true">
+      <svg class="upi-ico" viewBox="0 0 28 24" fill="none" aria-hidden="true"><polygon points="6,3 14,12 2,21" fill="#F58220"/><polygon points="16,3 24,12 12,21" fill="#18A058"/></svg>
+    </span>
+    <span>Support this project</span>
+  </h2>
+  <div slot="content" class="donate-dialog__body">
+    <p id="donate-desc" class="t-body-medium muted">Porting ROMs for old phones takes way too many late nights and test flashes. If you're enjoying the builds, even a small tip means a lot :)</p>
+    <md-outlined-card class="donate-upi">
+      <div class="donate-upi__row">
+        <div class="donate-upi__meta">
+          <span class="t-label-small muted donate-upi__label">UPI ID</span>
+          <code class="donate-upi__id notranslate" id="donate-upi-id" translate="no"></code>
+        </div>
+        <md-icon-button id="donate-copy-icon" aria-label="Copy UPI ID">
+          <md-icon><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
+        </md-icon-button>
+      </div>
+    </md-outlined-card>
+    <p class="t-body-small muted donate-dialog__hint">Copy it and paste it into GPay, PhonePe, Paytm, or any UPI app you use.</p>
+  </div>
+  <div slot="actions">
+    <md-text-button id="donate-close">Close</md-text-button>
+    <md-filled-button id="donate-copy">
+      <md-icon slot="icon" id="donate-copy-btn-icon"><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
+      <span id="donate-copy-label">Copy UPI ID</span>
+    </md-filled-button>
+  </div>
+</md-dialog>
+
 <div class="snackbar" id="toast" data-show="0" role="status" aria-live="polite"></div>
 
 <!-- Splash fallback. Pure CSS cannot know whether app.js ever arrived, so this
@@ -171,6 +219,6 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
   }, 8000);
 })();
 </script>
-<script type="module" src="assets/js/app.js?v=8"></script>
+<script type="module" src="assets/js/app.js?v=9"></script>
 </body>
 </html>

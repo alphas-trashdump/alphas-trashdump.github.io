@@ -111,7 +111,8 @@ md-list-item:not(:defined) {
   display: flex; align-items: center; gap: 12px;
   padding: 12px 16px;
 }
-md-list-item[type="link"]:not(:defined) { cursor: pointer; }
+md-list-item[type="link"]:not(:defined),
+md-list-item[type="button"]:not(:defined) { cursor: pointer; }
 md-filled-button:not(:defined),
 md-text-button:not(:defined) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -154,6 +155,7 @@ body:has(.boot:not([hidden])) { overflow: hidden; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.upi-ico { fill: none; flex: none; }
 
 /* lists inside a card must not paint their own surface */
 md-outlined-card md-list { --md-list-container-color: transparent; }
@@ -209,7 +211,9 @@ md-filter-chip {
    md-dialog centres itself with `margin: auto` inherited from its own :host, so
    nothing in the document tree may set a margin on it. */
 md-dialog { margin: auto; }
-md-dialog.alert { --md-dialog-container-color: var(--md-sys-color-surface-container-high); }
+md-dialog.alert,
+md-dialog.donate-dialog { --md-dialog-container-color: var(--md-sys-color-surface-container-high); }
+md-dialog.donate-dialog { max-width: min(400px, calc(100vw - 32px)); }
 #alert-title { overflow-wrap: anywhere; word-break: break-word; }
 .alert__host {
   margin-top: var(--md-sys-space-200);
