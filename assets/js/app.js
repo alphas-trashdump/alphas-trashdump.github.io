@@ -532,41 +532,191 @@ const donateDialog = $("donate-dialog"),
       donateFloatClose = $("donate-float-close"),
       donateUpiCard = $("donate-upi-card"),
       donateUpiEl = $("donate-upi-id"),
+      donateCopyCardIcon = $("donate-copy-card-icon"),
+      donateDust = $("donate-dust"),
+      donateBtnDust = $("donate-btn-dust"),
       donateCopyBtn = $("donate-copy"),
       donateCopyBtnIcon = $("donate-copy-btn-icon"),
       donateCopyLabel = $("donate-copy-label");
-let donateOpen = false, donateCopyTimer = 0;
+let donateOpen = false, donateCopyTimer = 0, dustRaf = 0;
 
 function dismissDonateFloat(hide = true) {
   if (!donateFloat) return;
+  donateFloat.dataset.settled = "1";
   donateFloat.dataset.dismissed = hide ? "1" : "0";
   donateFloat.toggleAttribute("inert", hide);
   donateFloat.setAttribute("aria-hidden", String(hide));
 }
+
+donateFloat?.addEventListener("animationend", () => {
+  if (donateFloat) donateFloat.dataset.settled = "1";
+}, { once: true });
 
 donateFloatClose?.addEventListener("click", (e) => {
   e.stopPropagation();
   dismissDonateFloat(true);
 });
 
+/* Lightweight vertical swipe-to-dismiss with spring snap-back (compositor-only). */
+(() => {
+  if (!donateFloat) return;
+  let startY = 0, dy = 0, dragging = false, suppressClick = false;
+  donateFloat.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1 || donateFloat.dataset.dismissed === "1") return;
+    startY = e.touches[0].clientY;
+    dy = 0;
+    dragging = false;
+  }, { passive: true });
+  donateFloat.addEventListener("touchmove", (e) => {
+    if (e.touches.length !== 1 || donateFloat.dataset.dismissed === "1") return;
+    dy = e.touches[0].clientY - startY;
+    if (!dragging) {
+      if (Math.abs(dy) < 6) return;
+      dragging = true;
+      donateFloat.dataset.settled = "1";
+      donateFloat.dataset.dragging = "1";
+      donateFloat.style.transition = "none";
+    }
+    const offset = dy > 0 ? dy : dy * 0.25;
+    donateFloat.style.transform = `translate3d(-50%, ${offset}px, 0)`;
+  }, { passive: true });
+  const endDrag = () => {
+    if (donateFloat.dataset.dragging !== "1") return;
+    delete donateFloat.dataset.dragging;
+    donateFloat.style.transition = "";
+    donateFloat.style.transform = "";
+    if (dragging) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 120);
+      if (dy > 28) dismissDonateFloat(true);
+    }
+  };
+  donateFloat.addEventListener("touchend", endDrag, { passive: true });
+  donateFloat.addEventListener("touchcancel", endDrag, { passive: true });
+  donateFloat.addEventListener("click", (e) => {
+    if (suppressClick) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+})();
+
 function getDonateUpiId() {
   try { return atob(DONATE_UPI_B64); } catch { return ""; }
 }
 
-function resetDonateCopy() {
-  clearTimeout(donateCopyTimer);
-  if (donateCopyLabel) donateCopyLabel.textContent = "Copy UPI ID";
-  if (donateCopyBtnIcon) donateCopyBtnIcon.innerHTML = icon("copy", "ico ico--md");
+function clearDust() {
+  if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = 0; }
+  donateDust?.getContext("2d")?.clearRect(0, 0, 192, 192);
+  donateBtnDust?.getContext("2d")?.clearRect(0, 0, 160, 160);
 }
 
-async function copyDonateUpi() {
+function resetDonateIcon(el) {
+  if (!el) return;
+  el.style.transition = "";
+  el.style.opacity = "";
+  el.innerHTML = icon("copy", "ico ico--md");
+}
+
+function resetDonateCopy() {
+  clearTimeout(donateCopyTimer);
+  clearDust();
+  if (donateCopyLabel) donateCopyLabel.textContent = "Copy UPI ID";
+  resetDonateIcon(donateCopyBtnIcon);
+  resetDonateIcon(donateCopyCardIcon);
+}
+
+function copyIconPoints(count, cx, cy, scale) {
+  const segs = [
+    [9, 9, 22, 9], [22, 9, 22, 22], [22, 22, 9, 22], [9, 22, 9, 9],
+    [4, 15, 4, 4], [4, 4, 15, 4],
+  ];
+  return Array.from({ length: count }, (_, i) => {
+    const [x1, y1, x2, y2] = segs[i % segs.length];
+    const p = ((Math.floor(i / segs.length) + 0.5) / Math.ceil(count / segs.length));
+    return [cx + (x1 + (x2 - x1) * p - 12) * scale, cy + (y1 + (y2 - y1) * p - 12) * scale];
+  });
+}
+
+function playDustToHeart(iconEl, canvasEl, { scale = 2, startToken = "--md-sys-color-on-primary-container" } = {}) {
+  clearDust();
+  const showHeart = () => {
+    if (!iconEl) return;
+    iconEl.style.opacity = "";
+    iconEl.style.transition = "";
+    iconEl.innerHTML = icon("heart-fill", "ico ico--md donate-heart-pop");
+  };
+  const ctx = canvasEl?.getContext("2d");
+  if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showHeart();
+    return;
+  }
+  const w = canvasEl.width, h = canvasEl.height, cx = w / 2, cy = h / 2;
+  const cs = getComputedStyle(document.documentElement);
+  const startCol = cs.getPropertyValue(startToken).trim() || "#fbdbcf";
+  const heartColors = ["#ff4d6d", "#ff6b86", "#ff8fa3", "#ffb3c1"];
+  const count = 72;
+  const origins = copyIconPoints(count, cx, cy, scale);
+  const specks = origins.map(([sx, sy], i) => {
+    const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.12;
+    const fillScale = i % 3 === 0 ? 0.65 + Math.random() * 0.25 : 1.05;
+    const hx = 16 * Math.sin(a) ** 3;
+    const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+    const swirl = Math.atan2(sy - cy, sx - cx) + 0.8 + (Math.random() - 0.5) * 0.5;
+    const r = (12 + Math.random() * 11) * scale;
+    return {
+      sx, sy,
+      cx: cx + Math.cos(swirl) * r,
+      cy: cy + Math.sin(swirl) * r,
+      tx: cx + hx * 0.59 * scale * fillScale,
+      ty: (cy + scale * 0.5) + hy * 0.59 * scale * fillScale,
+      delay: Math.random() * 0.06,
+      size: (0.75 + Math.random() * 0.95) * scale,
+      heartColor: heartColors[i % heartColors.length],
+    };
+  });
+  if (iconEl) {
+    iconEl.style.transition = "opacity 45ms ease-out";
+    iconEl.style.opacity = "0";
+  }
+  let popped = false;
+  const start = performance.now();
+  const dur = 300;
+  const tick = (now) => {
+    const elapsed = (now - start) / dur;
+    ctx.clearRect(0, 0, w, h);
+    for (const s of specks) {
+      const t = Math.min(Math.max((elapsed - s.delay) / (1 - s.delay), 0), 1);
+      if (t <= 0) continue;
+      const u = 1 - (1 - t) ** 3;
+      const inv = 1 - u;
+      const x = inv * inv * s.sx + 2 * inv * u * s.cx + u * u * s.tx;
+      const y = inv * inv * s.sy + 2 * inv * u * s.cy + u * u * s.ty;
+      const alpha = t < 0.78 ? 1 : Math.max(0, (1 - t) / 0.22);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = t < 0.32 ? startCol : s.heartColor;
+      ctx.beginPath();
+      ctx.arc(x, y, s.size * (1 - u * 0.15), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!popped && elapsed >= 0.72) { popped = true; showHeart(); }
+    if (elapsed < 1) dustRaf = requestAnimationFrame(tick);
+    else { ctx.clearRect(0, 0, w, h); dustRaf = 0; }
+  };
+  dustRaf = requestAnimationFrame(tick);
+}
+
+async function copyDonateUpi(target = "card") {
   const id = getDonateUpiId();
   if (!id) return;
   const ok = await copyText(id);
   if (!ok) { toast("Couldn't copy, select the UPI ID above"); return; }
   toast("UPI ID copied :)");
-  if (donateCopyLabel) donateCopyLabel.textContent = "Copied!";
-  if (donateCopyBtnIcon) donateCopyBtnIcon.innerHTML = icon("check", "ico ico--md");
+  resetDonateCopy();
+  if (target === "btn") {
+    if (donateCopyLabel) donateCopyLabel.textContent = "Copied!";
+    playDustToHeart(donateCopyBtnIcon, donateBtnDust, { scale: 1.5, startToken: "--md-sys-color-on-primary" });
+  } else {
+    playDustToHeart(donateCopyCardIcon, donateDust, { scale: 2, startToken: "--md-sys-color-on-primary-container" });
+  }
   clearTimeout(donateCopyTimer);
   donateCopyTimer = setTimeout(resetDonateCopy, 1800);
 }
@@ -592,8 +742,41 @@ donateDialog?.addEventListener("closed", () => {
   lockScroll(false);
 });
 $("donate-close")?.addEventListener("click", () => donateDialog?.close("close"));
-donateCopyBtn?.addEventListener("click", copyDonateUpi);
-donateUpiCard?.addEventListener("click", copyDonateUpi);
+donateCopyBtn?.addEventListener("click", () => copyDonateUpi("btn"));
+donateUpiCard?.addEventListener("click", () => copyDonateUpi("card"));
+
+/* Pure GPU open/close animations for md-dialog (avoids layout-heavy height morphs on old GPUs). */
+customElements.whenDefined("md-dialog").then(() => {
+  const springEase = globalThis.CSS?.supports?.("animation-timing-function", "linear(0, 1)")
+    ? "linear(0, 0.0691, 0.2255, 0.4114, 0.5905, 0.7431, 0.8616, 0.9459, 1.0002, 1.0308, 1.0442, 1.0462, 1.0415, 1.0336, 1.0249, 1.0168, 1.0102, 1.0052, 1.0017, 0.9995, 0.9983, 0.9979, 0.9979, 0.9982, 1)"
+    : "cubic-bezier(0.05, 0.7, 0.1, 1)";
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const openAnim = () => reduced() ? {} : {
+    dialog: [[
+      [{ opacity: 0, transform: "translate3d(0, 16px, 0) scale(0.95)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
+      { duration: 280, easing: springEase },
+    ]],
+    scrim: [[
+      [{ opacity: 0 }, { opacity: 0.32 }],
+      { duration: 200, easing: "linear" },
+    ]],
+  };
+  const closeAnim = () => reduced() ? {} : {
+    dialog: [[
+      [{ opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }, { opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.95)" }],
+      { duration: 180, easing: "cubic-bezier(0.3, 0, 1, 1)", fill: "forwards" },
+    ]],
+    scrim: [[
+      [{ opacity: 0.32 }, { opacity: 0 }],
+      { duration: 180, easing: "linear", fill: "forwards" },
+    ]],
+  };
+  for (const dlg of [alertEl, donateDialog]) {
+    if (!dlg) continue;
+    dlg.getOpenAnimation = openAnim;
+    dlg.getCloseAnimation = closeAnim;
+  }
+});
 
 /* ---- help & settings popups --------------------------------------- */
 const helpBtn = $("help-btn"), helpPopup = $("help-popup"),

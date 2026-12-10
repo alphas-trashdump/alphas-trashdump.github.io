@@ -26,8 +26,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/tokens.css?v=6">
 <link rel="stylesheet" href="assets/css/accents.css?v=6">
-<link rel="stylesheet" href="assets/css/base.css?v=9">
-<link rel="stylesheet" href="assets/css/layout.css?v=10">
+<link rel="stylesheet" href="assets/css/base.css?v=11">
+<link rel="stylesheet" href="assets/css/layout.css?v=12">
 
 <!-- theme + accent must be on <html> before the first paint, or the site
      flashes its defaults. Keep in sync with assets/js/lib/settings.js. -->
@@ -189,9 +189,12 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
           <span class="t-label-small donate-upi__label">UPI ID · Tap to copy</span>
           <code class="donate-upi__id notranslate" id="donate-upi-id" translate="no"></code>
         </div>
-        <md-icon-button id="donate-copy-icon" aria-label="Copy UPI ID">
-          <md-icon><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
-        </md-icon-button>
+        <div class="donate-copy-wrap">
+          <canvas class="donate-dust" id="donate-dust" width="192" height="192" aria-hidden="true"></canvas>
+          <md-icon-button id="donate-copy-icon" aria-label="Copy UPI ID">
+            <md-icon id="donate-copy-card-icon"><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
+          </md-icon-button>
+        </div>
       </div>
     </md-outlined-card>
     <p class="t-body-small muted donate-dialog__hint">Copy it and paste it into GPay, PhonePe, Paytm, or any UPI app you use.</p>
@@ -199,7 +202,10 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
   <div slot="actions">
     <md-text-button id="donate-close">Close</md-text-button>
     <md-filled-button id="donate-copy">
-      <md-icon slot="icon" id="donate-copy-btn-icon"><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
+      <span slot="icon" class="donate-copy-wrap donate-copy-wrap--btn">
+        <canvas class="donate-dust donate-dust--btn" id="donate-btn-dust" width="160" height="160" aria-hidden="true"></canvas>
+        <md-icon id="donate-copy-btn-icon"><svg class="ico ico--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></md-icon>
+      </span>
       <span id="donate-copy-label">Copy UPI ID</span>
     </md-filled-button>
   </div>
@@ -219,6 +225,6 @@ try{var s=JSON.parse(localStorage.getItem("trashdump:settings")||"{}"),r=documen
   }, 8000);
 })();
 </script>
-<script type="module" src="assets/js/app.js?v=10"></script>
+<script type="module" src="assets/js/app.js?v=12"></script>
 </body>
 </html>

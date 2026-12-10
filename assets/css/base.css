@@ -12,6 +12,12 @@
   --sa-r: env(safe-area-inset-right, 0px);
   --gx-l: max(var(--gutter), var(--sa-l));
   --gx-r: max(var(--gutter), var(--sa-r));
+  --ease-spring: var(--md-sys-motion-easing-emphasized-decelerate);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.0691, 0.2255, 0.4114, 0.5905, 0.7431, 0.8616, 0.9459, 1.0002, 1.0308, 1.0442, 1.0462, 1.0415, 1.0336, 1.0249, 1.0168, 1.0102, 1.0052, 1.0017, 0.9995, 0.9983, 0.9979, 0.9979, 0.9982, 1);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -244,8 +250,8 @@ md-dialog.donate-dialog { max-width: min(400px, calc(100vw - 32px)); }
 .rl--in { animation: rl-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; }
 @keyframes rl-in { from { transform: translateY(calc(var(--dir, 1) * 90%)); opacity: 0; } }
 
-.in { animation: in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; animation-delay: calc(min(var(--i, 0), 6) * 45ms); }
-@keyframes in { from { opacity: 0; transform: translateY(14px) scale(0.99); } }
+.in { animation: in 360ms var(--ease-spring) both; animation-delay: calc(min(var(--i, 0), 5) * 35ms); }
+@keyframes in { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
